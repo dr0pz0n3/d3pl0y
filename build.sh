@@ -9,13 +9,33 @@
 #
 # Description:
 #
+
 CERTIFICATE_FOLDER=$PWD/conf/certs/
 OUT_FOLDER=$PWD/out/
 DEPENDENCY=(fzf docker openssl dialog tmux)
 DEPLOY=
+DOMAIN=
 
 function usage () {
 	echo -e "\e[1;31mDeploy b0mb!\e[m" 1>&2
+}
+
+function cleanup() {
+	echo -e "Cleanup -> \e[36m:)\e[0m"
+	rm -rf $PWD/logs/
+	rm -rf $PWD/mongo/
+	rm -rf $PWD/redis/
+	rm -rf $PWD/units/
+	rm -rf $PWD/agents/
+	rm -rf $PWD/conf/certs/*
+	rm -rf $PWD/conf/bloodhound-cli/
+	rm -rf $PWD/conf/ovpn/ca.crt
+	rm -rf $PWD/conf/ovpn/dh.pem
+	rm -rf $PWD/conf/ovpn/p4p1.ovpn
+	rm -rf $PWD/conf/ovpn/server.crt
+	rm -rf $PWD/conf/ovpn/server.key
+	rm -rf $PWD/conf/ovpn/ta.key
+	exit
 }
 
 function setup_certificates() {
@@ -34,9 +54,8 @@ function setup_certificates() {
 		cp -r "$CERTIFICATE_FOLDER/b0mb.key" "$OUT_FOLDER"
 		cp -r "$CERTIFICATE_FOLDER/b0mb.crt" "$OUT_FOLDER"
 	else
-		#--deploy-hook "cp /etc/letsencrypt/live/$DOMAIN/fullchain.pem $CERTIFICATE_FOLDER/b0mb.crt && \
-		#       cp /etc/letsencrypt/live/$DOMAIN/privkey.pem $CERTIFICATE_FOLDER/b0mb.key && \
-		#       docker compose -f $PWD/docker-compose.yml restart"
+		timeout 60 python -m http.server 8888 -d $PWD/f4k3/ &
+		certbot certonly --webroot -w $PWD/f4k3/  --cert-name $DOMAIN -d $DOMAIN   --deploy-hook /opt/certs.sh
 		echo "in prod certbot here"
 	fi
 }
@@ -51,24 +70,11 @@ function setup_openvpn() {
 	sudo modprobe iptable_nat
 }
 
-function generate_stunnel_conf() {
-	echo -e "Creating your operator stunnel setup -> \e[36m:)\e[0m"
-	cat << EOF > $OUT_FOLDER/stunnel.conf
-client = yes
-CAfile = /etc/stunnel/b0mb.crt
-verify = 2
-[openvpn]
-accept = 127.0.0.1:1194
-connect = stunnel.b0mb.local:443
-retry = yes
-EOF
-
-}
 
 while getopts "c" o; do
 	case "${o}" in
 		c)
-			echo "caca"
+			cleanup
 			;;
 		*)
 			usage

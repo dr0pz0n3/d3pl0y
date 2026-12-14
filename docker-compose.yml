@@ -99,24 +99,6 @@ services:
       networks:
         - internal
 
-    admin_panel:
-      container_name: admin_panel
-      restart: always
-      image: mongo-express:1.0.0-alpha.4
-      depends_on:
-        - mongo
-      ports:
-        - "127.0.0.1:8081:8081"
-      environment:
-        ME_CONFIG_BASICAUTH_USERNAME: root
-        ME_CONFIG_BASICAUTH_PASSWORD: toor
-        ME_CONFIG_MONGODB_ADMINUSERNAME: b0mb
-        ME_CONFIG_MONGODB_ADMINPASSWORD: changeme
-        ME_CONFIG_OPTIONS_EDITORTHEME: material
-        ME_CONFIG_MONGODB_SERVER: mongo
-      networks:
-        - internal
-
 networks:
   internal:
     driver: bridge
