@@ -56,6 +56,7 @@ function setup_certificates() {
 	else
 		timeout 60 python -m http.server 80 -d $PWD/f4k3/ &
 		certbot certonly --webroot -w $PWD/f4k3/  --cert-name $DOMAIN -d $DOMAIN -d api.$DOMAIN --deploy-hook $PWD/conf/certs.sh
+		sleep 60
 		ufw deny 80
 		echo -e "Certbot ready -> \e[36m:)\e[0m"
 	fi
@@ -94,10 +95,18 @@ while DEPLOY=$(echo -e "prod\ntesting" | fzf --prompt="Deployment: " --height=80
 	fi
 done
 
+if [ "$DEPLOY" = "prod" ]; then
+	DOMAIN=$(fzf --prompt="Domain: " --height=80% --layout=reverse --border=rounded --margin="20%,30%" --padding=1 --header="VPS domain" --info=hidden --print-query <<< "")
+fi
+
 echo -e "Deploying to: $DEPLOY -> \e[36m:)\e[0m"
 
 echo -e "Starting docker -> \e[36m:)\e[0m"
-sudo systemctl start docker
+if [ "$DEPLOY" = "testing" ]; then
+	sudo systemctl start docker
+else
+	systemctl start docker
+fi
 
 if [ "$DEPLOY" = "prod" ]; then
 	ufw allow 80
