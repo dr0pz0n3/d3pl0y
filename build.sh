@@ -72,6 +72,10 @@ function setup_openvpn() {
 	sudo modprobe iptable_nat
 }
 
+function patch_files() {
+	echo -e "Patching all the config files-> \e[36m:)\e[0m"
+	# TODO: patch the docker / nginx config files here
+}
 
 while getopts "c" o; do
 	case "${o}" in
@@ -112,6 +116,7 @@ if [ "$DEPLOY" = "prod" ]; then
 	ufw allow 80
 	ufw allow 443
 fi
+[ ! -d "$PWD/f4k3" ] && mkdir -p $PWD/f4k3
 
 echo -e "Deploying certificate for b0mb -> \e[36m:)\e[0m"
 setup_certificates
@@ -123,5 +128,9 @@ echo -e "Starting the compose -> \e[36m:)\e[0m"
 if [ "$DEPLOY" = "testing" ]; then
 	sudo docker compose -f $PWD/docker-compose.yml up --build
 else
-	docker compose -f $PWD/docker-compose.yml up --build
+	docker compose -f $PWD/docker-compose.yml up --build -d
+	echo -e "Deploying -> \e[36m:)\e[0m"
+	echo -e "Please wait 2min so that we can show you the QR code for 2fa...."
+	sleep 120
+	docker compose logs backend
 fi
