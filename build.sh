@@ -54,9 +54,10 @@ function setup_certificates() {
 		cp -r "$CERTIFICATE_FOLDER/b0mb.key" "$OUT_FOLDER"
 		cp -r "$CERTIFICATE_FOLDER/b0mb.crt" "$OUT_FOLDER"
 	else
-		timeout 60 python -m http.server 8888 -d $PWD/f4k3/ &
-		certbot certonly --webroot -w $PWD/f4k3/  --cert-name $DOMAIN -d $DOMAIN   --deploy-hook /opt/certs.sh
-		echo "in prod certbot here"
+		timeout 60 python -m http.server 80 -d $PWD/f4k3/ &
+		certbot certonly --webroot -w $PWD/f4k3/  --cert-name $DOMAIN -d $DOMAIN -d api.$DOMAIN --deploy-hook $PWD/conf/certs.sh
+		ufw deny 80
+		echo -e "Certbot ready -> \e[36m:)\e[0m"
 	fi
 }
 
@@ -98,6 +99,11 @@ echo -e "Deploying to: $DEPLOY -> \e[36m:)\e[0m"
 echo -e "Starting docker -> \e[36m:)\e[0m"
 sudo systemctl start docker
 
+if [ "$DEPLOY" = "prod" ]; then
+	ufw allow 80
+	ufw allow 443
+fi
+
 echo -e "Deploying certificate for b0mb -> \e[36m:)\e[0m"
 setup_certificates
 
@@ -107,4 +113,6 @@ setup_openvpn
 echo -e "Starting the compose -> \e[36m:)\e[0m"
 if [ "$DEPLOY" = "testing" ]; then
 	sudo docker compose -f $PWD/docker-compose.yml up --build
+else
+	docker compose -f $PWD/docker-compose.yml up --build
 fi
