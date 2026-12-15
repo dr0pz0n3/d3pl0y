@@ -48,14 +48,19 @@ function setup_certificates() {
 			-out $CERTIFICATE_FOLDER/b0mb.crt \
 			-subj "/CN=b0mb.local" \
 			-addext "subjectAltName=DNS:b0mb.local,DNS:www.b0mb.local,DNS:api.b0mb.local,DNS:stunnel.b0mb.local,DNS:ovpn.b0mb.local"
-
 		sudo trust anchor --store $CERTIFICATE_FOLDER/b0mb.crt
 		sudo update-ca-trust
 		cp -r "$CERTIFICATE_FOLDER/b0mb.key" "$OUT_FOLDER"
 		cp -r "$CERTIFICATE_FOLDER/b0mb.crt" "$OUT_FOLDER"
 	else
 		timeout 60 python -m http.server 80 -d $PWD/f4k3/ &
-		certbot certonly --webroot -w $PWD/f4k3/  --cert-name $DOMAIN -d $DOMAIN -d api.$DOMAIN --deploy-hook $PWD/conf/certs.sh
+		certbot certonly --webroot \
+			-w "$PWD/f4k3/" \
+			-d "$DOMAIN" -d "www.$DOMAIN" \
+			-d "api.$DOMAIN" -d "stunnel.$DOMAIN" -d "ovpn.$DOMAIN" \
+			--cert-name "$DOMAIN" \
+			--expand \
+			--deploy-hook "$PWD/conf/certs.sh"
 		sleep 60
 		ufw deny 80
 		echo -e "Certbot ready -> \e[36m:)\e[0m"
