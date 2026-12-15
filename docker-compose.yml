@@ -8,6 +8,7 @@ services:
         - redis
       volumes:
         - /var/run/docker.sock:/var/run/docker.sock
+        - ./b0mb/public/:/backend/public/
         - ./conf/certs:/certs
         - ./logs:/winston_logs
         - ./units:/units
