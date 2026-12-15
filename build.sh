@@ -28,7 +28,7 @@ function cleanup() {
 	rm -rf $PWD/units/
 	rm -rf $PWD/agents/
 	rm -rf $PWD/conf/certs/*
-	rm -rf $PWD/conf/bloodhound-cli/
+	rm -rf $PWD/conf/bloodhound-cli
 	rm -rf $PWD/conf/ovpn/ca.crt
 	rm -rf $PWD/conf/ovpn/dh.pem
 	rm -rf $PWD/conf/ovpn/p4p1.ovpn
@@ -75,6 +75,9 @@ function setup_openvpn() {
 function patch_files() {
 	echo -e "Patching all the config files-> \e[36m:)\e[0m"
 	# TODO: patch the docker / nginx config files here
+	sed -i "s/b0mb.local/$DOMAIN/g" $PWD/conf/nginx/b0mb.conf
+	sed -i "s/b0mb.local/$DOMAIN/g" $PWD/conf/nginx/nginx.conf
+	sed -i "s/b0mb.local/$DOMAIN/g" $PWD/docker-compose.yml
 }
 
 while getopts "c" o; do
@@ -123,6 +126,8 @@ setup_certificates
 
 echo -e "Creating the vpn config -> \e[36m:)\e[0m"
 setup_openvpn
+
+patch_files
 
 echo -e "Starting the compose -> \e[36m:)\e[0m"
 if [ "$DEPLOY" = "testing" ]; then
